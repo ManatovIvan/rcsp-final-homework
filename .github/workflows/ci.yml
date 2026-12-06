@@ -32,7 +32,16 @@ jobs:
         run: docker compose up -d --build --wait
 
       - name: Check Swagger UI
-        run: curl --retry 15 --retry-delay 2 --retry-connrefused -sf http://localhost:8000/docs > /dev/null
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/docs > /dev/null; then
+              echo "Swagger UI отвечает"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose logs app
+          exit 1
 
       - name: Stop stack
         if: always()
